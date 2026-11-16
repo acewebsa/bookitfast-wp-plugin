@@ -5,17 +5,11 @@
   "private": true,
   "scripts": {
     "build": "wp-scripts build",
-    "start": "wp-scripts start",
-    "i18n": "grunt i18n",
-    "readme": "grunt readme",
-    "grunt-default": "grunt default"
+    "start": "wp-scripts start"
   },
   "devDependencies": {
-    "@wordpress/icons": "^13.1.0",
-    "@wordpress/scripts": "^32.2.0",
-    "grunt": "~1.6.1",
-    "grunt-wp-i18n": "~1.0.4",
-    "grunt-wp-readme-to-markdown": "~2.1.0"
+    "@wordpress/icons": "^20.0.0",
+    "@wordpress/scripts": "^37.1.0"
   },
   "dependencies": {
     "@stripe/react-stripe-js": "^3.1.1",
@@ -23,7 +17,7 @@
   },
   "overrides": {
     "minimatch": ">=3.0.5",
-    "serialize-javascript": "6.0.2",
+    "serialize-javascript": ">=7.1.4",
     "webpack-dev-server": ">=5.2.4",
     "lodash": ">=4.17.21",
     "axios": ">=1.8.2",
@@ -32,12 +26,18 @@
     "basic-ftp": ">=5.0.5",
     "follow-redirects": ">=1.15.13",
     "postcss": ">=8.5.10",
-    "ajv": ">=6.14.0",
     "brace-expansion": ">=2.0.2",
     "node-forge": ">=1.4.3",
     "path-to-regexp": ">=0.1.13",
     "picomatch": ">=2.3.2",
     "ws": ">=8.20.1",
-    "yaml": ">=1.10.3"
+    "yaml": ">=1.10.3",
+    "markdownlint-cli": {
+      "js-yaml": ">=5.5.0",
+      "smol-toml": ">=1.9.1"
+    },
+    "micromark-extension-math": {
+      "katex": ">=0.19.1"
+    }
   }
 }
