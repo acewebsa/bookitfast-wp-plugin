@@ -467,9 +467,10 @@ function bookitfast_process_payment(WP_REST_Request $request)
 	if (! $api_url) {
 		return new WP_Error('api_url_missing', 'Laravel API URL is not set.');
 	}
-	// Get the Stripe Payment Method ID
-
-	$paymentMethodId = !$giftCertificateApplied ? sanitize_text_field($params['stripePaymentMethodId']) : '';
+	// Get the Stripe Payment Method ID. A gift certificate may only cover part of
+	// the booking, so the card is sent along with it. It is missing only when the
+	// certificate pays for everything.
+	$paymentMethodId = isset($params['stripePaymentMethodId']) ? sanitize_text_field($params['stripePaymentMethodId']) : '';
 	$amount          = isset($params['amount']) ? floatval($params['amount']) : 0;
 	$currency        = isset($params['currency']) ? sanitize_text_field($params['currency']) : bookitfast_get_currency();
 	$paymentType       = isset($params['paymentType']) ? sanitize_text_field($params['paymentType']) : null;
@@ -486,7 +487,8 @@ function bookitfast_process_payment(WP_REST_Request $request)
 	$comments = isset($userDetails['comments']) ? sanitize_textarea_field($userDetails['comments']) : '';
 
 	// 🚨 Required field validation
-	if (!$giftCertificateApplied && (!$paymentMethodId || !$amount || !$currency || empty($propertyIds))) {
+	$needsCard = !$giftCertificateApplied || $amount > 0;
+	if ($needsCard && (!$paymentMethodId || !$amount || !$currency || empty($propertyIds))) {
 		return new WP_REST_Response([
 			'success' => false,
 			'message' => 'Missing required fields',
@@ -520,9 +522,6 @@ function bookitfast_process_payment(WP_REST_Request $request)
 	if ($giftCertificateApplied) {
 		$bookitfast_payload['gift_certificate_applied'] = true;
 		$bookitfast_payload['gift_certificate'] = $giftCertificate;
-	} else {
-		// Otherwise, include the Stripe payment method.
-		$bookitfast_payload['payment_method_id'] = $paymentMethodId;
 	}
 	// ✅ Check if WordPress is in **Debug Mode** or define your own `BOOKITFAST_TEST_MODE`
 	$test_mode = defined('BOOKITFAST_TEST_MODE') ? BOOKITFAST_TEST_MODE : WP_DEBUG;
@@ -549,7 +548,11 @@ function bookitfast_process_payment(WP_REST_Request $request)
 	$response_data = json_decode($response_body, true);
 
 	if (empty($response_data) || ! isset($response_data['success']) || ! $response_data['success']) {
-		return new WP_REST_Response(['success' => false, 'message' => 'Payment failed at Book It Fast.'], 400);
+		// Show the guest the reason when Book It Fast gives one, such as a changed price.
+		$message = ! empty($response_data['message']) && is_string($response_data['message'])
+			? sanitize_text_field($response_data['message'])
+			: 'Payment failed at Book It Fast.';
+		return new WP_REST_Response(['success' => false, 'message' => $message], 400);
 	}
 
 	return new WP_REST_Response([

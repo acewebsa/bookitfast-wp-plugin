@@ -5,7 +5,7 @@ Tags: short term rental, str, holiday rental, vacation rental, booking
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -94,6 +94,10 @@ Yes, all payment processing is handled securely through encrypted connections an
 
 == Changelog ==
 
+= 1.2.2 =
+* Fixed: A gift certificate that covers only part of a booking can now be combined with a card. The card details were being dropped, so the payment always failed.
+* Improved: When a payment can't go through, guests now see the reason Book It Fast gives, for example that the price has changed.
+
 = 1.2.1 =
 * New: Refundable bond is now shown to guests when one applies — a "Refundable Bond (payable separately)" line for each property in the Booking Summary (Classic, Quiet Ledger and Two-Column Ledger layouts), a notice under the total making clear the bond is not included and the date it is payable by, and a reminder above the payment buttons.
 * Improved: Dates that are unavailable because of a minimum-stay rule now show "Min Nights (N)" in the per-night rate strip (grid tiles, compact rows and card list) instead of "N/A".
@@ -157,6 +161,9 @@ Yes, all payment processing is handled securely through encrypted connections an
 * Block for adding gift certificate purchases on your page
 
 == Upgrade Notice ==
+
+= 1.2.2 =
+Fixes bookings paid partly by gift certificate and partly by card. Recommended for every site that lets guests redeem gift certificates.
 
 = 1.2.1 =
 Guests are now told when a refundable bond applies, how much it is, and the date it is payable by. Recommended for all sites that charge a bond.
